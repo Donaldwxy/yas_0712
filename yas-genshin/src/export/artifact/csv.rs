@@ -57,7 +57,9 @@ impl<'a> GenshinArtifactCSVFormat<'a> {
 
     pub fn to_csv_string(&self) -> String {
         let header = "套装,部位,星级,等级,主词条名,主词条值,副词条名1,副词条值1,副词条名2,副词条值2,副词条名3,副词条值3,副词条名4,副词条值4,装备";
-        let mut result = String::from(header) + "\n";
+        let mut result = String::from("\u{FEFF}");
+        result.push_str(header);
+        result.push('\n');
 
         for artifact in self.artifacts.iter() {
             let line = single_artifact_to_string(artifact);
