@@ -37,48 +37,7 @@ impl ArtifactStatName {
 
 impl ArtifactSetName {
     pub fn to_mona(&self) -> String {
-        let same = self.to_string();
-        let temp = match self {
-            ArtifactSetName::ArchaicPetra => "archaicPetra",
-            ArtifactSetName::HeartOfDepth => "heartOfDepth",
-            ArtifactSetName::BlizzardStrayer => "blizzardStrayer",
-            ArtifactSetName::RetracingBolide => "retracingBolide",
-            ArtifactSetName::NoblesseOblige => "noblesseOblige",
-            ArtifactSetName::GladiatorFinale => "gladiatorFinale",
-            ArtifactSetName::MaidenBeloved => "maidenBeloved",
-            ArtifactSetName::ViridescentVenerer => "viridescentVenerer",
-            ArtifactSetName::LavaWalker => "lavaWalker",
-            ArtifactSetName::CrimsonWitch => "crimsonWitch",
-            ArtifactSetName::ThunderSmoother => "thunderSmoother",
-            ArtifactSetName::ThunderingFury => "thunderingFury",
-            ArtifactSetName::BloodstainedChivalry => "bloodstainedChivalry",
-            ArtifactSetName::WandererTroupe => "wandererTroupe",
-            ArtifactSetName::Scholar => "scholar",
-            ArtifactSetName::Gambler => "gambler",
-            ArtifactSetName::TinyMiracle => "tinyMiracle",
-            ArtifactSetName::MartialArtist => "martialArtist",
-            ArtifactSetName::BraveHeart => "braveHeart",
-            ArtifactSetName::ResolutionOfSojourner => "resolutionOfSojourner",
-            ArtifactSetName::DefenderWill => "defenderWill",
-            ArtifactSetName::Berserker => "berserker",
-            ArtifactSetName::Instructor => "instructor",
-            ArtifactSetName::Exile => "exile",
-            ArtifactSetName::Adventurer => "adventurer",
-            ArtifactSetName::LuckyDog => "luckyDog",
-            ArtifactSetName::TravelingDoctor => "travelingDoctor",
-            ArtifactSetName::PrayersForWisdom => "prayersForWisdom",
-            ArtifactSetName::PrayersToSpringtime => "prayersToSpringtime",
-            ArtifactSetName::PrayersForIllumination => "prayersForIllumination",
-            ArtifactSetName::PrayersForDestiny => "prayersForDestiny",
-            ArtifactSetName::PaleFlame => "paleFlame",
-            ArtifactSetName::TenacityOfTheMillelith => "tenacityOfTheMillelith",
-            ArtifactSetName::EmblemOfSeveredFate => "emblemOfSeveredFate",
-            ArtifactSetName::ShimenawaReminiscence => "shimenawaReminiscence",
-            ArtifactSetName::HuskOfOpulentDreams => "huskOfOpulentDreams",
-            ArtifactSetName::OceanHuedClam => "oceanHuedClam",
-            _ => same.as_str(),
-        };
-        String::from(temp)
+        self.0.clone()
     }
 }
 
