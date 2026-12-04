@@ -62,10 +62,10 @@ fn fetch_file(source_url: &str) -> Vec<u8> {
 #[cfg(feature = "download-binaries")]
 fn find_dist(target: &str, feature_set: &str) -> Option<(&'static str, &'static str)> {
 	DIST_TABLE
-		.split('\n')
-		.filter(|c| !c.is_empty() && !c.starts_with('#'))
-		.map(|c| c.split('\t').collect::<Vec<_>>())
-		.find(|c| c[0] == feature_set && c[1] == target)
+		.lines()
+		.filter(|c| !c.trim().is_empty() && !c.trim_start().starts_with('#'))
+		.map(|c| c.split('\t').map(str::trim).collect::<Vec<_>>())
+		.find(|c| c.len() >= 4 && c[0] == feature_set && c[1] == target)
 		.map(|c| (c[2], c[3]))
 }
 
