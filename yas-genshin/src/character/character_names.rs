@@ -1,9 +1,10 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
-use lazy_static::lazy_static;
+use serde::Deserialize;
 
-lazy_static! {
-    pub static ref CHARACTER_NAMES: HashSet<&'static str> = HashSet::from([
+// 内置默认角色名：外部 character_names.json 在此基础上增量添加/覆盖别名
+const BUILTIN_NAMES: &[&str] = &[
         "迪卢克",
         "可莉",
         "胡桃",
@@ -113,25 +114,90 @@ lazy_static! {
         "塔利雅",
         "爱诺",
         "雅珂达",
-		"叶洛亚",
-		"兹白",
-		"法尔伽",
-		"莉奈娅",
-		"布伦妮",
-		"尼可",
-		"洛恩",
-		"桑多涅"
-	
-    ]);
+        "叶洛亚",
+        "兹白",
+        "法尔伽",
+        "莉奈娅",
+        "布伦妮",
+        "尼可",
+        "洛恩",
+        "桑多涅",
+];
 
-    // OCR 常见误识别别名 -> 规范中文名映射
-    pub static ref CHARACTER_ALIASES: std::collections::HashMap<&'static str, &'static str> = {
-        use std::collections::HashMap;
-        let mut m = HashMap::new();
-        // 常见 OCR 错误映射（把错误识别的名字映射到规范名字）
-        m.insert("柯菜", "柯莱");
-        // 在这里可以继续添加更多别名映射，例如：
-        // m.insert("某错识别", "规范名");
-        m
-    };
+const BUILTIN_ALIASES: &[(&str, &str)] = &[
+    ("柯菜", "柯莱"),
+];
+
+#[derive(Deserialize, Default)]
+struct CharacterNamesFile {
+    #[serde(default)]
+    names: Vec<String>,
+    #[serde(default)]
+    aliases: HashMap<String, String>,
+}
+
+struct CharacterData {
+    names: HashSet<String>,
+    aliases: HashMap<String, String>,
+}
+
+static CHARACTER_DATA: OnceLock<CharacterData> = OnceLock::new();
+
+fn builtin_data() -> CharacterData {
+    CharacterData {
+        names: BUILTIN_NAMES.iter().map(|s| s.to_string()).collect(),
+        aliases: BUILTIN_ALIASES
+            .iter()
+            .map(|(a, b)| ((*a).to_string(), (*b).to_string()))
+            .collect(),
+    }
+}
+
+fn load_character_data() -> CharacterData {
+    let mut data = builtin_data();
+    let json_str = std::fs::read_to_string("character_names.json")
+        .unwrap_or_else(|_| include_str!("character_names.json").to_string());
+
+    match serde_json::from_str::<CharacterNamesFile>(&json_str) {
+        Ok(file) => {
+            for name in file.names {
+                if !name.trim().is_empty() {
+                    data.names.insert(name.trim().to_string());
+                }
+            }
+            for (wrong, right) in file.aliases {
+                if !wrong.trim().is_empty() && !right.trim().is_empty() {
+                    data.aliases.insert(wrong.trim().to_string(), right.trim().to_string());
+                }
+            }
+        }
+        Err(e) => {
+            eprintln!("警告: character_names.json 解析失败({})，使用内置角色名", e);
+        }
+    }
+    data
+}
+
+fn get_data() -> &'static CharacterData {
+    CHARACTER_DATA.get_or_init(load_character_data)
+}
+
+/// OCR 识别出的装备者名 -> 规范化角色名；不是已知角色返回 None
+pub fn normalize_character(name: &str) -> Option<String> {
+    let name = name.trim();
+    let data = get_data();
+    let normalized = data
+        .aliases
+        .get(name)
+        .cloned()
+        .unwrap_or_else(|| name.to_string());
+    if data.names.contains(&normalized) {
+        Some(normalized)
+    } else {
+        None
+    }
+}
+
+pub fn is_known_character(name: &str) -> bool {
+    get_data().names.contains(name.trim())
 }

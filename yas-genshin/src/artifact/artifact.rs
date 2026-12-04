@@ -7,7 +7,7 @@ use regex::Regex;
 use serde::Deserialize;
 use strum_macros::Display;
 
-use crate::character::CHARACTER_NAMES;
+use crate::character::normalize_character;
 use crate::scanner::GenshinArtifactScanResult;
 
 #[derive(Debug, Hash, Clone, PartialEq, Eq, Display)]
@@ -216,23 +216,12 @@ impl TryFrom<&GenshinArtifactScanResult> for GenshinArtifact {
         let sub3 = ArtifactStat::from_zh_cn_raw(&value.sub_stat[2]);
         let sub4 = ArtifactStat::from_zh_cn_raw(&value.sub_stat[3]);
 
-        // 处理装备者字符串：去掉尾部的 "已装备"，进行别名归一化，然后校验是否为已知角色名
-        let equip = if let Some(stripped) = value.equip.strip_suffix("已装备") {
-            let equip_name_raw = stripped.trim();
-            // 先使用别名映射（例如 OCR 将 柯莱 误识为 柯菜）进行归一化
-            let equip_name_norm = crate::character::CHARACTER_ALIASES
-                .get(equip_name_raw)
-                .map(|s| s.to_string())
-                .unwrap_or_else(|| equip_name_raw.to_string());
-
-            if CHARACTER_NAMES.contains(equip_name_norm.as_str()) {
-                Some(equip_name_norm)
-            } else {
-                None
-            }
-        } else {
-            None
-        };
+        // 处理装备者字符串：去掉尾部的 "已装备"，再按外部/内置角色名表归一化
+        // 角色名与 OCR 别名均可在 exe 同目录的 character_names.json 中增量配置
+        let equip = value
+            .equip
+            .strip_suffix("已装备")
+            .and_then(|stripped| normalize_character(stripped));
 
         Ok(GenshinArtifact {
             set_name,

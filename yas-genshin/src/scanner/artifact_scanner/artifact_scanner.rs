@@ -41,7 +41,8 @@ pub struct GenshinArtifactScanner {
 }
 
 impl GenshinArtifactScanner {
-    pub const MAX_COUNT: usize = 2400;
+    // 每行 8 件，4800 件 = 600 行；此前 2400 件（300 行）已不够用
+    pub const MAX_COUNT: usize = 4800;
 }
 
 // constructor
